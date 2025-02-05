@@ -7,13 +7,34 @@ import (
 	"strings"
 )
 
+// validateBrackets checks if brackets are properly balanced
+func validateBrackets(input string) bool {
+	count := 0
+	for _, ch := range input {
+		if ch == '[' {
+			count++
+		} else if ch == ']' {
+			count--
+		}
+		if count < 0 {
+			return false
+		}
+	}
+	return count == 0
+}
+
 // decodeLine decodes a single line of encoded art text
 func decodeLine(input string) (string, error) {
+	// First validate brackets
+	if !validateBrackets(input) {
+		return "", fmt.Errorf("unbalanced brackets")
+	}
+
 	var result strings.Builder
 	currentPos := 0
 
 	for currentPos < len(input) {
-		// Find opening bracket
+		// Find next opening bracket
 		start := strings.Index(input[currentPos:], "[")
 		if start == -1 {
 			// No more brackets, append remaining text
@@ -25,12 +46,22 @@ func decodeLine(input string) (string, error) {
 		// Append any text before the bracket
 		result.WriteString(input[currentPos:start])
 
-		// Find closing bracket
-		end := strings.Index(input[start:], "]")
-		if end == -1 {
+		// Find matching closing bracket
+		bracketCount := 1
+		end := start + 1
+		for end < len(input) && bracketCount > 0 {
+			if input[end] == '[' {
+				bracketCount++
+			} else if input[end] == ']' {
+				bracketCount--
+			}
+			end++
+		}
+		
+		if bracketCount != 0 {
 			return "", fmt.Errorf("unbalanced brackets")
 		}
-		end += start
+		end--
 
 		// Extract content between brackets
 		content := input[start+1 : end]
