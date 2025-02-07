@@ -1,11 +1,32 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"os"
 	"strconv"
 	"strings"
 )
+
+// ANSI color codes
+const (
+	Reset   = "\033[0m"
+	Red     = "\033[31m"
+	Green   = "\033[32m"
+	Yellow  = "\033[33m"
+	Blue    = "\033[34m"
+	Magenta = "\033[35m"
+	Cyan    = "\033[36m"
+)
+
+var colors = map[string]string{
+	"red":     Red,
+	"green":   Green,
+	"yellow":  Yellow,
+	"blue":    Blue,
+	"magenta": Magenta,
+	"cyan":    Cyan,
+}
 
 // validateBrackets checks if brackets are properly balanced
 func validateBrackets(input string) bool {
@@ -25,7 +46,6 @@ func validateBrackets(input string) bool {
 
 // decodeLine decodes a single line of encoded art text
 func decodeLine(input string) (string, error) {
-	// First validate brackets
 	if !validateBrackets(input) {
 		return "", fmt.Errorf("unbalanced brackets")
 	}
@@ -34,19 +54,15 @@ func decodeLine(input string) (string, error) {
 	currentPos := 0
 
 	for currentPos < len(input) {
-		// Find next opening bracket
 		start := strings.Index(input[currentPos:], "[")
 		if start == -1 {
-			// No more brackets, append remaining text
 			result.WriteString(input[currentPos:])
 			break
 		}
 		start += currentPos
 
-		// Append any text before the bracket
 		result.WriteString(input[currentPos:start])
 
-		// Find matching closing bracket
 		bracketCount := 1
 		end := start + 1
 		for end < len(input) && bracketCount > 0 {
@@ -63,38 +79,100 @@ func decodeLine(input string) (string, error) {
 		}
 		end--
 
-		// Extract content between brackets
 		content := input[start+1 : end]
 		parts := strings.SplitN(content, " ", 2)
+		
+		// Basic validation for the original format
 		if len(parts) != 2 || parts[1] == "" {
 			return "", fmt.Errorf("invalid format inside brackets")
 		}
 
-		// Parse count
-		count, err := strconv.Atoi(parts[0])
+		count, err := strconv.Atoi(strings.TrimSpace(parts[0]))
 		if err != nil {
 			return "", fmt.Errorf("invalid number")
 		}
 
-		// Append repeated string
-		result.WriteString(strings.Repeat(parts[1], count))
+		// Check if there's a color specified (as an extra feature)
+		colorParts := strings.SplitN(parts[1], " ", 2)
+		if len(colorParts) == 2 {
+			if color, exists := colors[strings.ToLower(colorParts[1])]; exists {
+				result.WriteString(color)
+				result.WriteString(strings.Repeat(colorParts[0], count))
+				result.WriteString(Reset)
+			} else {
+				// If color is invalid, treat the whole thing as the character to repeat
+				result.WriteString(strings.Repeat(parts[1], count))
+			}
+		} else {
+			result.WriteString(strings.Repeat(parts[1], count))
+		}
+
 		currentPos = end + 1
 	}
 
 	return result.String(), nil
 }
 
+// decodeMultiLine decodes multiple lines of encoded art
+func decodeMultiLine(input []string) ([]string, error) {
+	var result []string
+	for _, line := range input {
+		if len(strings.TrimSpace(line)) == 0 {
+			result = append(result, "")
+			continue
+		}
+		
+		decoded, err := decodeLine(line)
+		if err != nil {
+			return nil, err
+		}
+		result = append(result, decoded)
+	}
+	return result, nil
+}
+
 func main() {
-	if len(os.Args) != 2 {
-		fmt.Println("Error")
-		return
+	isMultiLine := false
+	args := os.Args[1:]
+	
+	if len(args) > 0 && (args[0] == "-m" || args[0] == "--multi") {
+		isMultiLine = true
+		args = args[1:]
 	}
 
-	result, err := decodeLine(os.Args[1])
-	if err != nil {
-		fmt.Println("Error")
-		return
-	}
+	if isMultiLine {
+		var lines []string
+		scanner := bufio.NewScanner(os.Stdin)
+		for scanner.Scan() {
+			lines = append(lines, scanner.Text())
+		}
 
-	fmt.Println(result)
+		if err := scanner.Err(); err != nil {
+			fmt.Println("Error")
+			return
+		}
+
+		result, err := decodeMultiLine(lines)
+		if err != nil {
+			fmt.Println("Error")
+			return
+		}
+
+		for _, line := range result {
+			fmt.Println(line)
+		}
+	} else {
+		if len(args) != 1 {
+			fmt.Println("Error")
+			return
+		}
+
+		result, err := decodeLine(args[0])
+		if err != nil {
+			fmt.Println("Error")
+			return
+		}
+
+		fmt.Println(result)
+	}
 }
