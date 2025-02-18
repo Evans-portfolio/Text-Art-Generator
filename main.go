@@ -56,18 +56,34 @@ func decodeLine(input string) (string, error) {
 		end--
 
 		content := input[start+1 : end]
-		parts := strings.SplitN(content, " ", 2)
 
-		if len(parts) != 2 || parts[1] == "" {
-			return "", fmt.Errorf("Error\ninvalid format")
+		// Check if content is empty
+		if len(content) == 0 {
+			return "", fmt.Errorf("Error\nempty brackets are invalid")
 		}
 
-		count, err := strconv.Atoi(strings.TrimSpace(parts[0]))
+		// Check if there's at least one space
+		spaceIndex := strings.Index(content, " ")
+		if spaceIndex == -1 {
+			return "", fmt.Errorf("Error\nthe arguments are not separated by a space")
+		}
+
+		// Split into number and character parts
+		numStr := strings.TrimSpace(content[:spaceIndex])
+		charPart := content[spaceIndex+1:]
+
+		// Check if second argument exists and is not empty
+		if len(charPart) == 0 {
+			return "", fmt.Errorf("Error\nthere is no second argument")
+		}
+
+		// Try to convert the first part to a number
+		count, err := strconv.Atoi(numStr)
 		if err != nil {
 			return "", fmt.Errorf("Error\nfirst argument is not a number")
 		}
 
-		result.WriteString(strings.Repeat(parts[1], count))
+		result.WriteString(strings.Repeat(charPart, count))
 		currentPos = end + 1
 	}
 
@@ -88,7 +104,7 @@ func encodeLine(input string) string {
 		if input[i] == current {
 			count++
 		} else {
-			if count > 2 {
+			if count > 1 {
 				result.WriteString(fmt.Sprintf("[%d %c]", count, current))
 			} else {
 				result.WriteString(strings.Repeat(string(current), count))
@@ -99,7 +115,7 @@ func encodeLine(input string) string {
 	}
 
 	// Handle the last group
-	if count > 2 {
+	if count > 1 {
 		result.WriteString(fmt.Sprintf("[%d %c]", count, current))
 	} else {
 		result.WriteString(strings.Repeat(string(current), count))
@@ -183,4 +199,4 @@ func main() {
 	}
 }
 
-//remember to read about flags and how to use them in go.
+//remember to  about
