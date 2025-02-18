@@ -199,4 +199,4 @@ func main() {
 	}
 }
 
-//remember to  about
+//remember to  run go run . -m -e < file.txt to encode and go run . -m < file.txt to decode
