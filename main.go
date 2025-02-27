@@ -170,3 +170,146 @@ func processMultiLine(config Config) error {
 	return scanner.Err()
 }
 
+// startWebServer initializes and starts the web server
+func startWebServer(config Config) {
+	// Load templates
+	tmpl := template.Must(template.ParseFiles("templates/index.html"))
+
+	// Handle static files
+	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+
+	// Handle main page
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+		tmpl.Execute(w, &PageData{})
+	})
+
+	// Handle decoder/encoder endpoint
+	http.HandleFunc("/decoder", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		
+		input := r.FormValue("input")
+		mode := r.FormValue("mode")
+		
+		if strings.TrimSpace(input) == "" {
+			data := PageData{
+				Error:      "Input cannot be empty",
+				StatusCode: http.StatusBadRequest,
+				Input:      input,
+			}
+			w.WriteHeader(http.StatusBadRequest)
+			tmpl.Execute(w, data)
+			return
+		}
+		
+		var result string
+		var err error
+		
+		if mode == "encode" {
+			result = encodeLine(input)
+		} else {
+			result, err = decodeLine(input)
+			if err != nil {
+				data := PageData{
+					Error:      err.Error(),
+					StatusCode: http.StatusBadRequest,
+					Input:      input,
+				}
+				w.WriteHeader(http.StatusBadRequest)
+				tmpl.Execute(w, data)
+				return
+			}
+		}
+		
+		data := PageData{
+			Result:     result,
+			StatusCode: http.StatusAccepted,
+			IsEncoded:  mode == "encode",
+			Input:      input,
+		}
+		w.WriteHeader(http.StatusAccepted)
+		tmpl.Execute(w, data)
+	})
+
+	portAddr := ":" + config.port
+	log.Printf("Server starting on http://localhost%s\n", portAddr)
+	log.Fatal(http.ListenAndServe(portAddr, nil))
+}
+
+func main() {
+	config := Config{
+		mode:      Decode,
+		multiLine: false,
+		webServer: false,
+		port:      "8080",
+	}
+
+	// Parse command line flags
+	args := os.Args[1:]
+	directInput := ""
+
+	for i := 0; i < len(args); i++ {
+		switch args[i] {
+		case "-m", "--multi":
+			config.multiLine = true
+		case "-e", "--encode":
+			config.mode = Encode
+		case "-w", "--web":
+			config.webServer = true
+			if i+1 < len(args) && !strings.HasPrefix(args[i+1], "-") {
+				config.port = args[i+1]
+				i++
+			}
+		default:
+			if !config.multiLine && !config.webServer {
+				// Store the input for single line processing
+				directInput = args[i]
+			}
+		}
+	}
+
+	// Start web server if requested
+	if config.webServer {
+		startWebServer(config)
+		return
+	}
+
+	// Process direct input if provided
+	if directInput != "" {
+		if config.mode == Decode {
+			result, err := decodeLine(directInput)
+			if err != nil {
+				fmt.Print(err)
+				return
+			}
+			fmt.Println(result)
+		} else {
+			result := encodeLine(directInput)
+			fmt.Println(result)
+		}
+		return
+	}
+
+	// Handle multi-line mode
+	if config.multiLine {
+		if err := processMultiLine(config); err != nil {
+			fmt.Println("Error")
+			return
+		}
+	} else {
+		fmt.Println("No input provided. Use -w to start web server or provide input as an argument.")
+		fmt.Println("Usage:")
+		fmt.Println("  ./art-decoder [input]               - Process single line input (decode by default)")
+		fmt.Println("  ./art-decoder -e [input]            - Encode single line input")
+		fmt.Println("  ./art-decoder -m                    - Multi-line decode mode (read from stdin)")
+		fmt.Println("  ./art-decoder -m -e                 - Multi-line encode mode (read from stdin)")
+		fmt.Println("  ./art-decoder -w [port]             - Start web server (default port: 8080)")
+	}
+}
