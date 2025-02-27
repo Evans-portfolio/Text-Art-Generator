@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artist's Text Art Generator</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Text Art Generator</h1>
+            <p class="tagline">Transform your encoded patterns into beautiful text art</p>
+        </header>
+
+        <main>
+            <form action="/decoder" method="post" class="art-form">
+                <div class="form-controls">
+                    <div class="mode-selector">
+                        <label>
+                            <input type="radio" name="mode" value="decode" checked>
+                            <span>Decode</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="mode" value="encode">
+                            <span>Encode</span>
+                        </label>
+                    </div>
+                    
+                    <div class="input-area">
+                        <label for="input-text">Enter your text:</label>
+                        <textarea id="input-text" name="input" rows="5" placeholder="Type your encoded pattern or regular text here..."  class="text-input">{{ .Input }}</textarea>
+                    </div>
+                    
+                    <button type="submit" class="generate-btn">Generate Art</button>
+                </div>
+                
+                <div class="response-info {{ if eq .StatusCode 202 }}success{{ else if eq .StatusCode 400 }}error{{ end }}">
+                    {{ if .Error }}
+                        <div class="status-message">
+                            <span class="status-badge">Error {{ .StatusCode }}</span>
+                            <p class="error-message">{{ .Error }}</p>
+                        </div>
+                    {{ else if .Result }}
+                        <div class="status-message">
+                            <span class="status-badge">Success {{ .StatusCode }}</span>
+                            <p class="success-message">{{ if .IsEncoded }}Text encoded successfully!{{ else }}Art generated successfully!{{ end }}</p>
+                        </div>
+                    {{ end }}
+                </div>
+            </form>
+
+            {{ if .Result }}
+            <div class="result-container">
+                <h2>{{ if .IsEncoded }}Encoded Result{{ else }}Your Art{{ end }}</h2>
+                <div class="art-display">
+                    <pre>{{ .Result }}</pre>
+                </div>
+                <button class="copy-btn" onclick="copyToClipboard()">Copy to Clipboard</button>
+            </div>
+            {{ end }}
+
+            <div class="examples">
+                <h3>Example Patterns</h3>
+                <ul>
+                    <li><span class="example-code">[5 *][3 #][5 *]</span> → <span class="example-result">*****###*****</span></li>
+                    <li><span class="example-code">[10 =][1 >]</span> → <span class="example-result">==========>
+                    </span></li>
+                    <li><span class="example-code">[3 A][2  ][3 B]</span> → <span class="example-result">AAA  BBB</span></li>
+                </ul>
+            </div>
+        </main>
+
+        <footer>
+            <p>Created by Evans for  Chris and other artists. Happy creating!</p>
+        </footer>
+    </div>
+
+    <script>
+        function copyToClipboard() {
+            const resultDisplay = document.querySelector('.art-display pre');
+            const textArea = document.createElement('textarea');
+            textArea.value = resultDisplay.textContent;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            
+            const copyBtn = document.querySelector('.copy-btn');
+            const originalText = copyBtn.textContent;
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => {
+                copyBtn.textContent = originalText;
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
