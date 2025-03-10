@@ -247,8 +247,8 @@ func main() {
 	config := Config{
 		mode:      Decode,
 		multiLine: false,
-		webServer: false,
-		port:      "8080",
+		webServer: false, 
+		port:      "9000",
 	}
 
 	// Parse command line flags
@@ -294,7 +294,7 @@ func main() {
 			result := encodeLine(directInput)
 			fmt.Println(result)
 		}
-		return
+		return  
 	}
 
 	// Handle multi-line mode
@@ -310,6 +310,6 @@ func main() {
 		fmt.Println("  ./art-decoder -e [input]            - Encode single line input")
 		fmt.Println("  ./art-decoder -m                    - Multi-line decode mode (read from stdin)")
 		fmt.Println("  ./art-decoder -m -e                 - Multi-line encode mode (read from stdin)")
-		fmt.Println("  ./art-decoder -w [port]             - Start web server (default port: 8080)")
+		fmt.Println("  ./art-decoder -w [port]             - Start web server (default port: 9000)")
 	}
 }
