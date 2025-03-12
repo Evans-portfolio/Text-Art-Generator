@@ -1,114 +1,130 @@
-# Text Art Encoder/Decoder
+# 🎨 Text Art Generator
 
-A Go program that encodes and decodes text-based art using a custom compression algorithm. Created by Evans.
+A simple web application and command-line tool for transforming encoded patterns into beautiful text art.
 
-## Features
 
-- **Single-line encoding/decoding**: Compress and decompress single lines of text
-- **Multi-line support**: Process entire text art files with preserved formatting
-- **Pattern recognition**: Encodes repeating characters into a compressed format
-- **Command-line interface**: Easy to use CLI with multiple operation modes
+## 📋 Features
 
-## Installation
+- **Web interface** for easy encoding and decoding
+- **Command-line support** for quick operations
+- **Simple pattern syntax** for creating custom text art
+- **Responsive design** that works on desktop and mobile
+- **Error handling** with informative feedback
 
-1. Ensure you have Go installed on your system
-2. Clone this repository
-3. Navigate to the project directory
+## ⚙️ Installation
 
-## Usage
+### Prerequisites
+- Go 1.15 or higher
 
-### Basic Commands
-
+### Clone the Repository
 ```bash
-# Decode (default mode)
-go run . "[3 a]bc"    # Output: "aaabc"
-
-# Encode
-go run . -e "aaabc"   # Output: "[3 a]bc"
-
-# Multi-line mode
-go run . -m < art.txt        # Decode multi-line art
-go run . -e -m < art.txt     # Encode multi-line art
+git clone https://gitea.koodsisu.fi/evanschepkwony1/art
+cd text-art-generator
 ```
 
-### Command Line Arguments
+### Build the Application
+```bash
+go build -o art-decoder
+```
 
-- `-e, --encode`: Enable encoding mode
-- `-m, --multi`: Enable multi-line processing
-- No flags: Default to single-line decoding mode
+## 🚀 Running the Server
+
+### Start the Web Server
+```bash
+# Start with default port (8080)
+./art-decoder -w
+
+# Start with custom port
+./art-decoder -w 3000
+```
+
+### Access the Web Interface
+Open your browser and navigate to:
+```
+http://localhost:9000
+```
+
+## 🖥️ Command-Line Usage
+
+### Decode Mode (Default)
+```bash
+# Decode a string
+./art-decoder "[5 *][3 #][5 *]"
+# Output: *****###*****
+```
+
+### Encode Mode
+```bash
+# Encode a string
+./art-decoder -e "*****###*****"
+# Output: [5 *][3 #][5 *]
+```
+
+### Multi-line Mode
+```bash
+# Process multiple lines from stdin
+./art-decoder -m
+```
+
+## 🌐 HTTP Endpoints
+
+The server provides the following endpoints:
+
+| Endpoint | Method | Description | Status Code |
+|----------|--------|-------------|------------|
+| `/` | GET | Main page of the web interface | 200 OK |
+| `/decoder` | POST | Process encoding/decoding requests | 202 Accepted |
+| Any other path | GET | Not found page | 404 Not Found |
+
+## 🔍 Pattern Syntax
+
+Text art is created using a simple pattern syntax:
+
+```
+[count character]
+```
+
+Where:
+- `count` is the number of repetitions
+- `character` is the character to repeat
 
 ### Examples
 
-1. Encoding text:
-```bash
-$ go run . -e "######-_-_-_-_-#####"
-Output: [6 #]-_-_-_-_-[5 #]
-```
+| Pattern | Result |
+|---------|--------|
+| `[5 *][3 #][5 *]` | `*****###*****` |
+| `[10 =][1 >]` | `==========>`|
+| `[3 A][2  ][3 B]` | `AAA  BBB` |
 
-2. Decoding text:
-```bash
-$ go run . "[6 #]-_-_-_-_-[5 #]"
-Output: ######-_-_-_-_-#####
-```
-
-3. Processing files:
-```bash
-# Encode art from file
-go run . -e < input.txt > encoded.txt
-
-# Decode art from file
-go run . < encoded.txt > decoded.txt
-```
-
-## Compression Format
-
-The program uses a simple compression format:
-- `[n c]`: Represents n repetitions of character c
-- Example: `[3 a]` expands to `aaa`
-- Non-repeating characters are left as-is
-
-## Error Handling
-
-The program includes robust error handling for:
-- Unbalanced brackets
-- Invalid number format
-- Empty brackets
-- Missing arguments in compressed format
-- Improper spacing in compressed format
-
-## Code Structure
-
-- `main.go`: Entry point and command-line processing
-- `encode.go`: Encoding logic
-- `decode.go`: Decoding logic
-- `utils.go`: Helper functions and validations
-
-## Project Structure
+## 📁 Project Structure
 
 ```
-.
-├── README.md
-├── go.mod
-├── main.go
-└── examples/
-    ├── input.txt
-    └── encoded.txt
+text-art-generator/
+├── main.go                # Main application code
+├── README.md              # This file
+├── templates/
+│   ├── index.html         # Main page template
+│   
+└── static/
+    └── styles.css         # CSS styles for the web interface
 ```
 
-## Contributing
+## 🔧 Configuration Options
+
+| Flag | Description |
+|------|-------------|
+| `-e, --encode` | Run in encode mode (default is decode) |
+| `-m, --multi` | Enable multi-line processing from stdin |
+| `-w, --web [port]` | Start web server mode with optional port (default: 8080) |
+
+## 🤝 Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
 
-## License
+## 📄 License
 
 This project is licensed under the MIT License - see the LICENSE file for details.
 
-## Authors
+---
 
-- **Evans** - *Initial work*
-
-## Acknowledgments
-
-- Thanks to everyone who contributed to testing and feedback
-- Inspired by the need for efficient text art storage
-
+Created by Evans for Chris and other artists. Happy creating! 🎨
