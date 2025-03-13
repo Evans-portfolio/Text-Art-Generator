@@ -104,7 +104,6 @@ text-art-generator/
 ├── README.md              # This file
 ├── templates/
 │   ├── index.html         # Main page template
-│   
 └── static/
     └── styles.css         # CSS styles for the web interface
 ```
@@ -121,10 +120,6 @@ text-art-generator/
 
 Contributions are welcome! Please feel free to submit a Pull Request.
 
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
----
+## 📄 creator
 
 Created by Evans for Chris and other artists. Happy creating! 🎨
