@@ -35,7 +35,7 @@
                     <button type="submit" class="generate-btn">Generate Art</button>
                 </div>
                 
-                <div class="response-info {{ if eq .StatusCode 202 }}success{{ else if eq .StatusCode 400 }}error{{ end }}">
+                <div class="response-info {{ if eq .StatusCode 200 }}success{{ else if eq .StatusCode 400 }}error{{ end }}">
                     {{ if .Error }}
                         <div class="status-message">
                             <span class="status-badge">Error {{ .StatusCode }}</span>

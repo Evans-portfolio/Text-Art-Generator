@@ -172,13 +172,13 @@ func processMultiLine(config Config) error {
 
 // startWebServer initializes and starts the web server
 func startWebServer(config Config) {
-	// Load templates
+	// Load templates ,error handling and create and variable template
 	tmpl := template.Must(template.ParseFiles("templates/index.html"))
 
-	// Handle static files
+	// Handle static files and remove the prefix static for the file server
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
-	// Handle main page
+	// Handle main page also creating a pointer r very useful 
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			http.NotFound(w, r)
@@ -230,11 +230,11 @@ func startWebServer(config Config) {
 		
 		data := PageData{
 			Result:     result,
-			StatusCode: http.StatusAccepted,
+			StatusCode: http.StatusOK,
 			IsEncoded:  mode == "encode",
 			Input:      input,
 		}
-		w.WriteHeader(http.StatusAccepted)
+		w.WriteHeader(http.StatusOK)
 		tmpl.Execute(w, data)
 	})
 
@@ -242,41 +242,40 @@ func startWebServer(config Config) {
 	log.Printf("Server starting on http://localhost%s\n", portAddr)
 	log.Fatal(http.ListenAndServe(portAddr, nil))
 }
-
 func main() {
-	config := Config{
-		mode:      Decode,
-		multiLine: false,
-		webServer: false, 
-		port:      "9000",
-	}
+    config := Config{
+        mode:      Decode,
+        multiLine: false,
+        webServer: false, 
+        port:      "9000",
+    }
 
-	// Parse command line flags
-	args := os.Args[1:]
-	directInput := ""
+    // Parse command line flags
+    args := os.Args[1:]
+    directInput := ""
 
-	for i := 0; i < len(args); i++ {
-		switch args[i] {
-		case "-m", "--multi":
-			config.multiLine = true
-		case "-e", "--encode":
-			config.mode = Encode
-		case "-w", "--web":
-			config.webServer = true
-			if i+1 < len(args) && !strings.HasPrefix(args[i+1], "-") {
-				config.port = args[i+1]
-				i++
-			}
-		default:
-			if !config.multiLine && !config.webServer {
-				// Store the input for single line processing
-				directInput = args[i]
-			}
-		}
-	}
-
+    for i := 0; i < len(args); i++ {
+        switch args[i] {
+        case "-m", "--multi":
+            config.multiLine = true
+        case "-e", "--encode":
+            config.mode = Encode
+        case "-w", "--web":
+            config.webServer = true
+            if i+1 < len(args) && !strings.HasPrefix(args[i+1], "-") {
+                config.port = args[i+1]
+                i++
+            }
+        default:
+            if !config.multiLine && !config.webServer {
+                // Store the input for single line processing
+                directInput = args[i]
+            }
+        }
+    }
 	// Start web server if requested
-	if config.webServer {
+
+    if config.webServer {
 		startWebServer(config)
 		return
 	}
