@@ -19,7 +19,7 @@ A simple web application and command-line tool for transforming encoded patterns
 ### Clone the Repository
 ```bash
 git clone https://gitea.koodsisu.fi/evanschepkwony1/art
-cd text-art-generator
+cd art
 ```
 
 ### Build the Application
@@ -73,7 +73,7 @@ The server provides the following endpoints:
 | Endpoint | Method | Description | Status Code |
 |----------|--------|-------------|------------|
 | `/` | GET | Main page of the web interface | 200 OK |
-| `/decoder` | POST | Process encoding/decoding requests | 202 Accepted |
+| `/decoder` | POST | Process encoding/decoding requests | 200 OK |
 | Any other path | GET | Not found page | 404 Not Found |
 
 ## 🔍 Pattern Syntax
