@@ -64,6 +64,11 @@ http://localhost:9000
 ```bash
 # Process multiple lines from stdin
 ./art-decoder -m
+# to encode in multi-line mode 
+./art-decoder -m -e
+# to exit multi-line 
+ press Ctrl+D (on Mac/Linux) or Ctrl+Z followed by Enter (on Windows)
+
 ```
 
 ## 🌐 HTTP Endpoints
